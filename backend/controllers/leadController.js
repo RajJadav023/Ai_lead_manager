@@ -5,7 +5,7 @@ exports.getLeads = async (req, res) => {
 
     try {
 
-        const leads = await Lead.find().sort({ _id: -1 });
+        const leads = await Lead.find().sort({ _id: -1 }).limit(15);
 
         res.json(leads);
 
@@ -32,7 +32,7 @@ exports.searchLeads = async (req, res) => {
         // Call n8n webhook
         // add your production url here
         const response = await fetch(
-            process.env.N8N_WEBHOOK_URL || "https://raj1803.app.n8n.cloud/webhook/search-leads",
+            process.env.N8N_WEBHOOK_URL || "https://rajj03.app.n8n.cloud/webhook/search-leads",
             {
                 method: "POST",
                 headers: {
@@ -45,6 +45,13 @@ exports.searchLeads = async (req, res) => {
         );
 
         const leads = await response.json();
+
+        console.log("n8n response:", leads);
+
+        if (!Array.isArray(leads)) {
+            console.error("n8n returned non-array:", leads);
+            return res.status(500).json({ message: "Invalid response from n8n. Expected an array of leads.", data: leads });
+        }
 
         // Save leads in MongoDB
         for (let lead of leads) {
